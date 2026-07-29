@@ -3,18 +3,20 @@ package scheduler;
 import java.util.PriorityQueue;
 import java.util.concurrent.TimeUnit;
 
-public class TaskScheduler  {
+public class TaskScheduler {
     private PriorityQueue<Task> taskQueue;
+
     public TaskScheduler() {
         taskQueue = new PriorityQueue<>();
     }
+
     public void schedule(Runnable task, long delay, TimeUnit unit) {
         long executionTime = System.currentTimeMillis() + unit.toMillis(delay);
         taskQueue.add(new Task(task, executionTime));
     }
 
     // public void addTask(Task task) {
-    //     taskQueue.add(task);
+    // taskQueue.add(task);
     // }
 
     public void executeTasks() throws InterruptedException {
@@ -29,7 +31,14 @@ public class TaskScheduler  {
 
                 taskQueue.poll();
 
-                task.execute();
+                try {
+                    task.execute();
+                } catch (Exception e) {
+                    // e.printStackTrace();
+                    System.out.println(
+                            "Exception during task execution during " + task.toString() + ": " + e.getMessage());
+                }
+                // task.execute();
 
             } else {
 

@@ -1,10 +1,8 @@
 package scheduler;
 
-import java.util.concurrent.TimeUnit;
-
 public class Task implements Comparable<Task> {
     private final Runnable work;
-    private long executionTime;
+    private final long executionTime;
     public Task(Runnable work, long executionTime) {
         this.work = work;
         this.executionTime = executionTime;
@@ -23,6 +21,13 @@ public class Task implements Comparable<Task> {
 
     public long getExecutionTime() {
         return this.executionTime;
+    }
+
+    @Override
+    public String toString() {
+        return "Task{" +
+                "executionTime=" + executionTime +
+                '}';
     }
 
 }
