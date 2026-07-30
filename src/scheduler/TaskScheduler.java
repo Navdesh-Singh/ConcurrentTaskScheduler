@@ -1,23 +1,53 @@
 package scheduler;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.PriorityQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import worker.Worker;
 
 public class TaskScheduler {
-    private PriorityQueue<Task> taskQueue;
 
-    public TaskScheduler() {
+    private final PriorityQueue<Task> taskQueue;
+
+    private final BlockingQueue<Task> readyQueue;
+
+    private final List<Worker> workers;
+
+    public TaskScheduler(int numberOfWorkers) {
+
         taskQueue = new PriorityQueue<>();
+
+        readyQueue = new LinkedBlockingQueue<>();
+
+        workers = new ArrayList<>();
+
+        for (int i = 1; i <= numberOfWorkers; i++) {
+
+            Worker worker =
+                    new Worker("Worker-" + i, readyQueue);
+
+            workers.add(worker);
+
+            worker.start();
+
+        }
+
     }
 
-    public void schedule(Runnable task, long delay, TimeUnit unit) {
-        long executionTime = System.currentTimeMillis() + unit.toMillis(delay);
+    public void schedule(Runnable task,
+                         long delay,
+                         TimeUnit unit) {
+
+        long executionTime =
+                System.currentTimeMillis() +
+                unit.toMillis(delay);
+
         taskQueue.add(new Task(task, executionTime));
-    }
 
-    // public void addTask(Task task) {
-    // taskQueue.add(task);
-    // }
+    }
 
     public void executeTasks() throws InterruptedException {
 
@@ -25,27 +55,23 @@ public class TaskScheduler {
 
             Task task = taskQueue.peek();
 
-            long currentTime = System.currentTimeMillis();
+            long currentTime =
+                    System.currentTimeMillis();
 
             if (currentTime >= task.getExecutionTime()) {
 
-                taskQueue.poll();
-
-                try {
-                    task.execute();
-                } catch (Exception e) {
-                    // e.printStackTrace();
-                    System.out.println(
-                            "Exception during task execution during " + task.toString() + ": " + e.getMessage());
-                }
-                // task.execute();
+                readyQueue.put(taskQueue.poll());
 
             } else {
 
-                long waitTime = task.getExecutionTime() - currentTime;
+                long waitTime =
+                        task.getExecutionTime()
+                                - currentTime;
 
                 Thread.sleep(waitTime);
+
             }
+
         }
 
     }
